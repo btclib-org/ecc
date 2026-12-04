@@ -179,3 +179,13 @@ def test_rho_and_the_commitment_are_hf_len() -> None:
     R = ssa.anti_exfil_signer_commit(msg, _PRV_KEY, commitment, hf=sha1)
     sig = ssa.anti_exfil_sign(msg, _PRV_KEY, rho, hf=sha1)
     assert ssa.anti_exfil_host_verify(msg, _PUB_KEY, sig, rho, R, sha1)
+
+
+def test_the_host_answers_false_for_a_rho_that_is_not_hf_len() -> None:
+    """A rho of another size is False, though verify_ takes any size (#599)."""
+    prv_key, rho31 = 7, sha256(b"r").digest()[:31]
+    msg = sha256(b"m").digest()
+    _, pub_key = ssa.gen_keys(prv_key)
+    sig, receipt = ssa.sign_(msg, prv_key, None, commit_hash=rho31)
+    assert ssa.verify_(msg, pub_key, sig, commit_hash=rho31, receipt=receipt)
+    assert not ssa.anti_exfil_host_verify(msg, pub_key, sig, rho31, receipt)
