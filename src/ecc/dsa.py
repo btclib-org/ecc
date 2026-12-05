@@ -2183,6 +2183,9 @@ def anti_exfil_host_verify(
     """
     if not verify_(msg_hash, key, sig, hf, commit_hash=rho, receipt=receipt):
         return False
+    # verify_ takes a commitment of any size, the protocol's rho is hf_len
+    if len(bytes_from_octets(rho)) != hf().digest_size:
+        return False
     # verify_ answered True, so sig is a valid signature and parses
     parsed = sig if _has_type(sig, Sig) else Sig.parse(sig)
     return parsed.s <= parsed.ec.n // 2

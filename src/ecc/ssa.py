@@ -1523,7 +1523,10 @@ def anti_exfil_host_verify(
     invalid raises, and a rho of the wrong size is False, a rho this
     commitment does not open to.
     """
-    return verify_(msg, Q, sig, hf, commit_hash=rho, receipt=receipt)
+    if not verify_(msg, Q, sig, hf, commit_hash=rho, receipt=receipt):
+        return False
+    # verify_ takes a commitment of any size, the protocol's rho is hf_len
+    return len(bytes_from_octets(rho)) == hf().digest_size
 
 
 def _recover_pub_key_(c: Public, r: Public, s: Public, ec: Curve) -> int:
